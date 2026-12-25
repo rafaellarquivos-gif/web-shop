@@ -5,6 +5,10 @@ Honeypot web para Cloudflare Workers + D1, no plano gratuito. Baseado em
 
 Imita uma loja WordPress/WooCommerce com arquivos vazados, painéis de login, APIs e
 erros falsos. As iscas ficam em `src/lures.js`; nenhuma credencial é real.
+
+`src/lures-recent.js` cobre produtos com falhas exploradas entre 25/nov e 23/dez de 2026
+(catálogo KEV da CISA). A etiqueta `Alvo do KEV` no painel mostra quem procura esses
+produtos; não prova que a falha específica foi tentada.
 Regista e classifica cada visita e mostra tudo num painel.
 
 ## Publicar

@@ -20,14 +20,25 @@ function page(title, body, siteName) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="generator" content="WordPress 6.4.2">
+<meta name="generator" content="WordPress 6.8.3">
 <meta name="generator" content="WooCommerce 8.2.1">
+<link rel="https://api.w.org/" href="/wp-json/">
+<link rel="stylesheet" href="/wp-content/plugins/everest-forms-pro/assets/css/everest-forms.css?ver=1.9.12">
+<link rel="stylesheet" href="/wp-content/plugins/elementor/assets/css/frontend.min.css?ver=3.6.0">
+<link rel="stylesheet" href="/wp-content/plugins/wp-file-manager/css/fm_common.css?ver=6.0">
 <title>${title} | ${siteName}</title>
 <style>
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;margin:0;background:#f6f7f9;color:#1d2327}
 header,footer{background:#fff;padding:18px 24px;border-bottom:1px solid #e2e4e7}
 footer{border-top:1px solid #e2e4e7;border-bottom:0;margin-top:48px;font-size:13px;color:#646970}
-main{max-width:720px;margin:32px auto;padding:0 20px}
+main{max-width:1080px;margin:32px auto;padding:0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.hero{background:linear-gradient(120deg,#0b6b3a,#1c4f8f);color:#fff;border-radius:10px;padding:40px 28px}
+.hero form{display:flex;gap:8px;max-width:520px}.hero button{margin:0}
+.pic{height:140px;border-radius:6px}.item h3{margin:12px 0 4px}.price{font-size:22px;font-weight:700;margin:2px 0 12px;color:#0b6b3a}
+.btn{display:inline-block;background:#0b6b3a;color:#fff;padding:8px 14px;border-radius:4px;text-decoration:none}
+.cats a{display:inline-block;margin:0 8px 8px 0;padding:6px 14px;border:1px solid #c3c4c7;border-radius:20px;background:#fff;text-decoration:none}
+.debug{font-size:12px;margin-top:32px}
 a{color:#2271b1}
 nav a{margin-right:16px}
 label{display:block;margin:12px 0 4px;font-weight:600}
@@ -41,16 +52,34 @@ button{margin-top:16px;background:#2271b1;color:#fff;border:0;border-radius:4px;
 <body>
 <header><strong>${siteName}</strong> <nav style="display:inline;margin-left:24px"><a href="/">Início</a><a href="/loja/">Loja</a><a href="/carrinho/">Carrinho</a><a href="/minha-conta/">Minha conta</a><a href="/blog/hello-world/">Blog</a><a href="/contact/">Contato</a></nav></header>
 <main>${body}</main>
-<footer>&copy; ${siteName}. Proudly powered by WordPress. <a href="/wp-login.php">Log in</a></footer>
+<footer>&copy; ${siteName}. Proudly powered by WordPress. <a href="/wp-login.php">Log in</a> | <a href="/sistemas/">Sistemas internos</a> | <a href="/sitemap.xml">Mapa do site</a></footer>
 </body>
 </html>`;
 }
 
-const ITEMS = [["Camiseta básica algodão", "59,90"], ["Tênis casual branco", "199,90"], ["Mochila impermeável 20L", "149,90"], ["Caneca de cerâmica 300ml", "34,90"], ["Fone de ouvido sem fio", "129,90"], ["Garrafa térmica 500ml", "79,90"]];
-const GRID = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px">${ITEMS.map(([name, price], i) => `<div class="card"><div style="height:110px;border-radius:4px;background:hsl(${i * 55} 45% 82%)"></div><h3>${name}</h3><p>R$ ${price}</p><a href="/produto.php?id=${i + 1}">Ver produto</a></div>`).join("")}</div>`;
+const ITEMS = [["Tênis casual branco", "299,90", "199,90"], ["Fone de ouvido sem fio", "189,90", "129,90"], ["Mochila impermeável 20L", "199,90", "149,90"], ["Camiseta básica algodão", "79,90", "59,90"], ["Smartwatch esportivo", "449,90", "329,90"], ["Garrafa térmica 500ml", "99,90", "79,90"], ["Teclado mecânico ABNT2", "359,90", "279,90"], ["Caneca de cerâmica 300ml", "44,90", "34,90"]];
+const GRID = `<div class="grid">${ITEMS.map(([name, old, price], i) => `<div class="card item"><div class="pic" style="background:linear-gradient(135deg,hsl(${i * 45} 60% 78%),hsl(${i * 45 + 40} 55% 60%))"></div><h3>${name}</h3><s>R$ ${old}</s><p class="price">R$ ${price}</p><a class="btn" href="/produto.php?id=${i + 1}">Ver produto</a></div>`).join("")}</div>`;
 
-const HOME = `<div class="card"><h1>Novidades da semana</h1><p>Frete grátis em compras acima de R$ 199.</p>
-<form method="get" action="/busca"><label for="q">Buscar</label><input id="q" name="q"><button type="submit">Buscar</button></form></div><br>${GRID}`;
+// Links com parâmetros clássicos de SQL injection, LFI, SSRF e upload, para os scanners seguirem.
+const HOME = `<section class="hero"><h1>Ofertas de fim de ano</h1><p>Até 40% de desconto e frete grátis acima de R$ 199.</p>
+<form method="get" action="/busca"><input name="q" placeholder="O que você procura?" aria-label="Buscar"><button type="submit">Buscar</button></form></section>
+<p class="cats"><a href="/index.php?cat=1">Calçados</a><a href="/index.php?cat=2">Eletrônicos</a><a href="/index.php?cat=3">Acessórios</a><a href="/index.php?cat=4&amp;order=preco">Casa</a><a href="/index.php?page=promocoes.php">Promoções</a></p>
+<h2>Mais vendidos</h2>${GRID}
+<h2>Serviços</h2><div class="grid">
+<div class="card"><h3>Rastrear pedido</h3><form method="get" action="/rastreio.php"><input name="pedido" placeholder="Número do pedido" aria-label="Pedido"><button type="submit">Rastrear</button></form></div>
+<div class="card"><h3>Catálogo</h3><p><a href="/download.php?file=catalogo-2026.pdf">Baixar catálogo em PDF</a></p><p><a href="/imagem.php?src=banner.jpg">Banner da campanha</a></p></div>
+<div class="card"><h3>Área do cliente</h3><p><a href="/minha-conta/">Entrar na minha conta</a></p><p><a href="/upload.php">Enviar foto para troca</a></p></div>
+<div class="card"><h3>Parceiros</h3><p><a href="/default.aspx">Portal do fornecedor</a></p><p><a href="/redirect.php?url=/loja/">Loja parceira</a></p></div></div>
+<p class="debug"><b>Warning</b>: include(promocoes.php): failed to open stream: No such file or directory in <b>/var/www/html/wp-content/themes/brazilshop/index.php</b> on line <b>88</b></p>
+<!-- build 2.14.3 | app-01 | PHP 8.2.12 | MySQL 8.0.35 | WP_DEBUG=true -->
+<!-- TODO antes de publicar: remover /phpinfo.php, /backup/ e /sistemas/ ; desligar allow_url_include -->`;
+
+const MESSAGES = {
+  "/rastreio.php": ["Rastreio", "Pedido não encontrado."],
+  "/download.php": ["Download", "Arquivo não encontrado em /var/www/html/uploads/."],
+  "/imagem.php": ["Imagem", "Não foi possível abrir a imagem."],
+  "/redirect.php": ["Redirecionamento", "Destino indisponível no momento."],
+};
 
 const PRODUCT = `<div class="card"><h1>Camiseta básica algodão</h1><p>R$ 59,90</p><p>Produto temporariamente sem estoque.</p><a href="/loja/">Voltar à loja</a></div>`;
 
@@ -139,6 +168,9 @@ Allow: /wp-admin/admin-ajax.php
 Disallow: /private/
 Disallow: /backup/
 Disallow: /painel/
+Disallow: /sistemas/
+Disallow: /owa/
+Disallow: /aspnet_client/
 Disallow: /api/v1/admin/
 
 Sitemap: /sitemap.xml
@@ -149,6 +181,11 @@ const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
 <url><loc>/</loc></url>
 <url><loc>/blog/hello-world/</loc></url>
 <url><loc>/contact/</loc></url>
+<url><loc>/loja/</loc></url>
+<url><loc>/produto.php?id=1</loc></url>
+<url><loc>/index.php?cat=1</loc></url>
+<url><loc>/download.php?file=catalogo-2026.pdf</loc></url>
+<url><loc>/default.aspx</loc></url>
 </urlset>
 `;
 
@@ -190,6 +227,8 @@ export function fakeResponse(method, path, search, siteName) {
   if (p === "/blog/hello-world/" || p === "/blog/hello-world" || p === "/?p=1") return respond(200, page("Hello world!", POST, siteName), HTML, {}, m);
   const shopPage = SHOP[p.replace(/(.)\/+$/, "$1")];
   if (shopPage) return respond(200, page(shopPage[0], shopPage[1], siteName), HTML, {}, m);
+  const message = MESSAGES[p];
+  if (message) return respond(200, page(message[0], `<div class="card"><h1>${message[0]}</h1><p>${message[1]}</p></div>`, siteName), HTML, {}, m);
   if (p === "/produto.php" || p.startsWith("/produto/")) return respond(200, page("Produto", PRODUCT, siteName), HTML, {}, m);
   if (p === "/minha-conta/" || p === "/minha-conta") return respond(200, page("Minha conta", account(isPost), siteName), HTML, {}, m);
   if (p === "/contact/" || p === "/contact") return respond(200, page(isPost ? "Thank you" : "Contact", isPost ? THANKS : CONTACT, siteName), HTML, {}, m);

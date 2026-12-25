@@ -140,6 +140,10 @@
     { "name": "Generic bot", "category": "http_client", "pattern": "bot\\b|crawler|spider|scraper" }
   ],
   "probes": [
+    {"tag": "kev_recent", "label": "Alvo do KEV (nov/dez 2026)", "pattern": "\\.as[phm]x(/|$)|^/(owa|ecp|ews|autodiscover)(/|$)|/_layouts/|/_vti_bin/|/core/install\\.php|/jsonapi(/|$)|mt-(wizard|data-api)\\.cgi|/geoserver(/|$)|/app/rest/|^/teamcity(/|$)|/@(vite|fs|id)/|/tmui/|/mgmt/tm/|/cgi-mod/|^/(npm-pwg|awcuser|awcadmin)(/|$)|/remote/login|/global-protect/|/\\+cscoe\\+/|/api/v2\\.0/cmdb|/api/v1/settings$|^/(sap|webdynpro)/|\\.do$|/wp-json/batch/"},
+    {"tag": "iis_aspnet", "label": "IIS / ASP.NET", "pattern": "\\.as[phm]x(/|$)|/aspnet_client|/iisstart\\.|web\\.config|\\.axd$"},
+    {"tag": "sharepoint", "label": "SharePoint", "pattern": "/_layouts/|/_vti_bin/|/_api/web"},
+    {"tag": "param_probe", "label": "Página PHP com parâmetros (SQLi, LFI, SSRF)", "pattern": "^/(sistemas|rastreio\\.php|download\\.php|imagem\\.php|redirect\\.php)(/|$)"},
     { "tag": "env_file", "label": "Secrets file (.env)", "pattern": "(^|/)\\.env(\\.[a-z0-9_.-]+)?$|(^|/)[a-z0-9_.-]+\\.env$|(^|/)env\\.(js|json)$|(^|/)\\.envrc$" },
     { "tag": "git_exposure", "label": "Exposed git repository", "pattern": "(^|/)\\.git(/|$)|(^|/)\\.gitignore$|(^|/)\\.svn(/|$)|(^|/)\\.hg(/|$)" },
     { "tag": "wordpress", "label": "WordPress probe", "pattern": "wp-login\\.php|/wp-admin|xmlrpc\\.php|/wp-content/|/wp-includes/|wp-config|/wp-json/wp/v2/users|wlwmanifest\\.xml" },
@@ -170,6 +174,7 @@
     { "tag": "well_known", "label": "Other .well-known", "good": true, "pattern": "^/\\.well-known/" }
   ],
   "payloads": [
+    {"tag": "nemesiis", "label": "NemesIIS (CVE-2026-142748)", "pattern": "(^|\\n)/[^\\n]*(/\\.{3,}){3,}|(^|\\n)/(?=[^\\n]*(\\(X\\(|\\.as[phm]x))[^\\n]*([\\u2018-\\u201f\\u2028\\u2029]|%e2%80%(a8|a9|9[89a-f]))"},
     { "tag": "log4shell", "label": "Log4Shell (JNDI)", "pattern": "\\$\\{\\s*(jndi|\\$\\{|lower:|upper:|env:|::-j)|jndi:(ldap|rmi|dns|ldaps|iiop|corba|nds|http)" },
     { "tag": "shellshock", "label": "Shellshock", "pattern": "\\(\\)\\s*\\{\\s*:?\\s*;\\s*\\}" },
     { "tag": "path_traversal", "label": "Path traversal", "pattern": "\\.\\./|\\.\\.\\\\|%2e%2e(%2f|%5c|/)|\\.\\.%2f|%252e%252e|/etc/passwd|/etc/shadow|win\\.ini|boot\\.ini|/proc/self/environ" },
@@ -186,12 +191,13 @@
     { "tag": "mining_or_botnet", "label": "Botnet dropper", "pattern": "mozi\\.[am]|\\bmirai\\b|\\.(x86|arm7?|mips|mpsl)\\b|xmrig|kinsing|kdevtmpfsi|tsunami|gafgyt" }
   ],
   "headerFingerprints": [
+    {"tag": "nextjs_middleware", "label": "Next.js middleware (CVE-2025-29927)", "header": "x-middleware-subrequest", "pattern": "."},
     { "tag": "empty_user_agent", "label": "No user agent", "header": "user-agent", "pattern": "^$" },
     { "tag": "spoofed_forwarding", "label": "Spoofed X-Forwarded-For", "header": "x-forwarded-for", "pattern": "^(127\\.|localhost|::1)" },
     { "tag": "scanner_header", "label": "Scanner header", "header": "x-scanner", "pattern": "." }
   ],
   "forms": {
-    "login": { "paths": "wp-login\\.php|/login|/signin|/admin|/user|/auth|/account|phpmyadmin|/pma|xmlrpc\\.php|/wp-admin|/minha-conta|/painel|/webmail", "userFields": "^(log|user|usuario|_user|j_username|username|login|email|user_login|pma_username|uname|usr|name|account|userid|user_id)$", "passFields": "^(pwd|pass|senha|_pass|j_password|password|passwd|pw|user_pass|pma_password|passwort|secret|pass1|pass2)$" },
+    "login": { "paths": "wp-login\\.php|/login|/signin|/admin|/user|/auth|/account|phpmyadmin|/pma|xmlrpc\\.php|/wp-admin|/minha-conta|/painel|/webmail", "userFields": "^(log|user|usuario|_user|j_username|user_name|sap-user|username|login|email|user_login|pma_username|uname|usr|name|account|userid|user_id)$", "passFields": "^(pwd|pass|senha|_pass|j_password|user_password|sap-password|credential|password|passwd|pw|user_pass|pma_password|passwort|secret|pass1|pass2)$" },
     "contact": { "paths": "/contact|/feedback|/support|/message|/send" },
     "comment": { "paths": "/comment|wp-comments-post\\.php|/blog/|/guestbook|/reply" }
   },

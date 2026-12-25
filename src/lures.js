@@ -3,6 +3,7 @@
 // As "credenciais" são geradas aqui: têm o formato certo, mas não existem em lado nenhum.
 
 import { safeDecode } from "./classify.js";
+import { ASPNET_ERROR, recentLures } from "./lures-recent.js";
 
 const HTML = "text/html; charset=utf-8";
 const TEXT = "text/plain; charset=utf-8";
@@ -279,7 +280,7 @@ const SWAGGER = json({
 const ACTUATOR = json({ _links: Object.fromEntries(["self", "health", "env", "info", "mappings", "heapdump"].map((n) => [n, { href: n === "self" ? "/actuator" : `/actuator/${n}`, templated: false }])) });
 const ACTUATOR_ENV = json({ activeProfiles: ["prod"], propertySources: [{ name: "applicationConfig", properties: { "spring.datasource.url": { value: "jdbc:mysql://db-prod-01.internal:3306/brazilshop_prod" }, "spring.datasource.username": { value: "shop_app" }, "spring.datasource.password": { value: "******" } } }] });
 
-const plugin = (name, version) => `=== ${name} ===\nRequires at least: 5.0\nTested up to: 6.4\nStable tag: ${version}\nLicense: GPLv3\n`;
+const plugin = (name, version) => `=== ${name} ===\nRequires at least: 5.0\nTested up to: 6.8\nStable tag: ${version}\nLicense: GPLv3\n`;
 
 const ok = (body, type = TEXT) => ({ status: 200, body, type });
 const err = (status, body, type = TEXT, headers = {}) => ({ status, body, type, headers });
@@ -311,6 +312,7 @@ add(["/phpinfo.php", "/info.php", "/phpinfo", "/_profiler/phpinfo", "/i.php"], o
 add(["/wp-json"], ok(json({ name: "Brazil Shop", description: "Loja online", namespaces: ["oembed/1.0", "wp/v2", "wc/v3", "wc/store/v1"] }), JSON_TYPE));
 add(["/wp-content/plugins/woocommerce/readme.txt"], ok(plugin("WooCommerce", "8.2.1")));
 add(["/wp-content/plugins/wp-file-manager/readme.txt"], ok(plugin("File Manager", "6.0")));
+add(["/wp-content/plugins/everest-forms-pro/readme.txt"], ok(plugin("Everest Forms Pro", "1.9.12")));
 add(["/wp-content/plugins/elementor/readme.txt"], ok(plugin("Elementor", "3.6.0")));
 add(["/swagger.json", "/openapi.json", "/api-docs", "/v2/api-docs", "/v3/api-docs", "/api/swagger.json", "/swagger/v1/swagger.json"], ok(SWAGGER, JSON_TYPE));
 add(["/actuator"], ok(ACTUATOR, JSON_TYPE));
@@ -337,6 +339,13 @@ const LOGINS = new Map([
   ["/webmail", ["Webmail", "/webmail/", "_user", "_pass"]],
 ]);
 
+const recent = recentLures({ ok, err, json, login });
+for (const [paths, response] of recent.files) add(paths, response);
+for (const [path, form] of recent.logins) LOGINS.set(path, form);
+
+const WP_CONFIG_BASE64 = btoa(WP_CONFIG);
+const METADATA = json({ Code: "Success", Type: "AWS-HMAC", AccessKeyId: AWS_ID, SecretAccessKey: AWS_SECRET, Token: fake("sts", 120), Expiration: "2026-12-31T23:59:59Z" });
+
 /** Devolve { status, body, type, headers } ou null quando nenhuma isca serve. */
 export function lure(method, path, search) {
   const p = path.toLowerCase().replace(/(.)\/+$/, "$1");
@@ -346,7 +355,13 @@ export function lure(method, path, search) {
   const attack = safeDecode(path + search).slice(0, 4096).toLowerCase();
   if (attack.includes("etc/passwd")) return ok(PASSWD);
   if (attack.includes("win.ini")) return ok(WIN_INI);
+  // NemesIIS (CVE-2026-142748): caminhos ASP.NET com "...", aspas Unicode ou separador de linha.
+  if (/(\/\.{3,}){3,}/.test(attack) || (/\(x\(|\.as[phm]x/.test(attack) && /[\u2018-\u201f\u2028\u2029]/.test(attack))) return ASPNET_ERROR;
+  if (p.startsWith("/latest/meta-data") || attack.includes("169.254.169.254")) return ok(METADATA, JSON_TYPE);
+  if (p === "/wp-json/batch/v1") return isPost ? err(207, '{"responses":[]}', JSON_TYPE) : err(404, '{"code":"rest_no_route","message":"No route was found matching the URL and request method.","data":{"status":404}}', JSON_TYPE);
   if (search) {
+    if (attack.includes("php://filter")) return ok(WP_CONFIG_BASE64, HTML);
+    if (/allow_url_include|auto_prepend_file|invokefunction|call_user_func/.test(attack)) return ok(PHPINFO, HTML);
     if (/[=;|&`\s(](id|whoami)\s*([;|&`)#]|$)/.test(attack) && /[;|`]|\$\(|(cmd|exec|command)=/.test(attack)) return ok("uid=33(www-data) gid=33(www-data) groups=33(www-data)\n");
     if (/phpinfo\s*\(/.test(attack)) return ok(PHPINFO, HTML);
     if (/union[\s/*]+(all\s+)?select|information_schema|extractvalue\(|updatexml\(|\b(or|and)\s+\d+\s*=\s*\d+|=\d*'/.test(attack)) return err(500, SQL_ERROR, HTML);
@@ -360,5 +375,8 @@ export function lure(method, path, search) {
 
   const form = LOGINS.get(p);
   if (form) return ok(login(...form, isPost), HTML);
-  return FILES.get(p) || null;
+  if (FILES.has(p)) return FILES.get(p);
+  // Páginas .aspx desconhecidas dão o 404 do IIS, não o do WordPress.
+  if (/\.as[phm]x$/.test(p)) return err(404, "<h2>404 - File or directory not found.</h2>", HTML, { "x-powered-by": "ASP.NET" });
+  return null;
 }

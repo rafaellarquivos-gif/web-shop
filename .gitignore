@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars
+data/
+demo/out/
+_site/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+e2e/out/

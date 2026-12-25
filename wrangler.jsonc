@@ -1,0 +1,45 @@
+{
+  // Cloudflare Workers configuration for web-honeypot.
+  // Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Vira parte do endereço público: não use "honeypot" aqui.
+  // Tem de ser igual ao nome do Worker no painel da Cloudflare.
+  "name": "web-shop",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // The dashboard files. The Worker runs first for every request and decides
+  // whether a request belongs to the trap or to the dashboard.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  // Wrangler creates the database on the first deploy if it does not exist yet.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "web-honeypot"
+    }
+  ],
+  // Daily clean up: deletes old raw events, keeps the totals.
+  "triggers": {
+    "crons": ["17 3 * * *"]
+  },
+  "vars": {
+    // With no dashboard host, the dashboard lives at /_dashboard/ on the trap host.
+    "DASHBOARD_HOSTS": "",
+    "DASHBOARD_PATH": "/_dashboard",
+    // Leave empty to use the time of the first request as the launch time.
+    "LAUNCH_TIME": "",
+    "RAW_RETENTION_DAYS": "30",
+    "MAX_EVENTS": "200000",
+    "PER_BOT_PER_MINUTE": "20",
+    "PER_BOT_PER_DAY": "500",
+    "DAILY_EVENT_BUDGET": "5000"
+  },
+  "observability": {
+    "enabled": false
+  }
+}

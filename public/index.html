@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live bot trap: what bots do to a brand new website</title>
+<meta name="description" content="A live web honeypot on a brand new hostname. See how fast bots find a new website, what they try (.env, wp-login.php, .git, Log4Shell, SQL injection) and what they type into fake forms.">
+<link rel="canonical" href="{{CANONICAL}}">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eef2ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1513" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Live bot trap: what bots do to a brand new website">
+<meta property="og:description" content="Every bot that finds a fresh website, live: crawlers, AI bots, scanners, exploit attempts and fake form submissions.">
+<meta property="og:url" content="{{CANONICAL}}">
+<meta property="og:image" content="{{ORIGIN}}/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Live bot trap: what bots do to a brand new website">
+<meta name="twitter:description" content="Every bot that finds a fresh website, live: crawlers, AI bots, scanners, exploit attempts and fake form submissions.">
+<meta name="twitter:image" content="{{ORIGIN}}/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/recursive-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Live bot trap","description":"Live statistics from a web honeypot: bots, crawlers, scanners and exploit attempts that reach a brand new website.","isPartOf":{"@type":"SoftwareSourceCode","name":"web-honeypot","codeRepository":"https://github.com/Claniel/web-honeypot","license":"https://opensource.org/licenses/MIT","programmingLanguage":"JavaScript"}}
+</script>
+</head>
+<body data-api="api" data-suffix="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="./" aria-label="Live bot trap, home">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 6h14v3l3 4v12a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V13l3-4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M7 17c3 2 6-1 9 0s6 2 9 0v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z" class="honey"/><circle cx="14" cy="13" r="1.6" class="bug"/></svg>
+    <span>web-honeypot</span>
+  </a>
+  <p class="status" id="status" aria-live="polite"><i aria-hidden="true"></i><span>Connecting</span></p>
+  <a class="gh" href="https://github.com/Claniel/web-honeypot">Run your own trap</a>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="title">
+    <h1 id="title">Live bot trap</h1>
+    <p class="lede">This trap sits on a brand new hostname that nobody links to. Every visitor below found it on their own.</p>
+    <p class="story" id="story">Loading the latest numbers.</p>
+
+    <figure class="timeline" aria-labelledby="timeline-cap">
+      <figcaption id="timeline-cap"><span>Requests per hour since launch</span><span class="legend" id="legend"></span></figcaption>
+      <div class="chart" id="timeline"></div>
+      <details class="tableview"><summary>Show as table</summary><div id="timeline-table"></div></details>
+    </figure>
+  </section>
+
+  <section class="totals" aria-label="Totals">
+    <dl id="totals">
+      <div><dt>Requests</dt><dd data-k="requests">0</dd></div>
+      <div><dt>Unique bots</dt><dd data-k="bots">0</dd></div>
+      <div><dt>First bot arrived after</dt><dd data-k="first">waiting</dd></div>
+      <div><dt>Median wait per new bot</dt><dd data-k="median">waiting</dd></div>
+      <div><dt>Average wait per new bot</dt><dd data-k="avg">waiting</dd></div>
+    </dl>
+  </section>
+
+  <section class="grid">
+    <article class="panel span3" id="p-heat">
+      <h2>When they come</h2>
+      <p class="note">Requests per hour of the day (UTC), one row per day since launch.</p>
+      <div id="heatmap" class="heatmap"></div>
+      <details class="tableview"><summary>Show as table</summary><div id="heat-table"></div></details>
+    </article>
+
+    <article class="panel" id="p-cats">
+      <h2>Who knocks</h2>
+      <p class="note">Every request, sorted into one kind.</p>
+      <div id="cats" class="bars"></div>
+    </article>
+
+    <article class="panel" id="p-first">
+      <h2>First arrivals</h2>
+      <p class="note">How long each kind of visitor took to find the trap.</p>
+      <ol id="firsts" class="firsts"></ol>
+    </article>
+
+    <article class="panel" id="p-attacks">
+      <h2>Exploit attempts</h2>
+      <p class="note">Requests that carried an attack payload, by technique.</p>
+      <div id="attacks" class="bars"></div>
+    </article>
+
+    <article class="panel" id="p-paths">
+      <h2>What they ask for</h2>
+      <p class="note">The most requested paths. Most of them do not exist here.</p>
+      <div id="paths" class="bars"></div>
+    </article>
+
+    <article class="panel" id="p-probes">
+      <h2>Probes for known weak spots</h2>
+      <p class="note">Requests for files and admin pages that are often left open by mistake.</p>
+      <div id="probes" class="bars"></div>
+    </article>
+
+    <article class="panel" id="p-good">
+      <h2>Good bots, verified or not</h2>
+      <p class="note">Anyone can claim to be Googlebot. A claim is verified when the request comes from the operator's published IP ranges or network.</p>
+      <div id="good" class="bars"></div>
+    </article>
+
+    <article class="panel span2" id="p-payloads">
+      <h2>Latest exploit payloads</h2>
+      <p class="note">Shown as received, with addresses, emails and secrets removed. Nothing here is ever executed.</p>
+      <ol id="payloads" class="payloads"></ol>
+    </article>
+
+    <article class="panel" id="p-ua">
+      <h2>Top user agents</h2>
+      <p class="note">What the bots say they are.</p>
+      <div id="uas" class="bars mono"></div>
+    </article>
+
+    <article class="panel" id="p-geo">
+      <h2>Countries</h2>
+      <p class="note">Where the requests come from, which is usually a data center.</p>
+      <div id="countries" class="bars"></div>
+    </article>
+
+    <article class="panel" id="p-asn">
+      <h2>Networks</h2>
+      <p class="note">Autonomous systems (hosting companies and ISPs) behind the requests.</p>
+      <div id="asns" class="bars"></div>
+    </article>
+
+    <article class="panel" id="p-forms">
+      <h2>What they type into forms</h2>
+      <p class="note">Fake WordPress and phpMyAdmin logins, a contact form and a comment form. Passwords are never stored, only their length.</p>
+      <h3>Submissions</h3>
+      <div id="form-kinds" class="bars compact"></div>
+      <h3>Usernames tried</h3>
+      <p class="note">Only common defaults such as admin are shown. Anything else is hidden.</p>
+      <ul id="users" class="chips"></ul>
+    </article>
+
+    <article class="panel span3" id="p-form-recent">
+      <h2>Latest form submissions</h2>
+      <p class="note">Redacted before they were saved: no passwords, emails, phone numbers or addresses.</p>
+      <ol id="form-recent" class="formlist"></ol>
+    </article>
+  </section>
+
+  <section class="feed" aria-labelledby="feed-title">
+    <div class="feedhead"><h2 id="feed-title">Live feed</h2><p class="note">The latest requests, newest first. Bot ids change every month.</p></div>
+    <ol id="feed" class="feedlist" aria-live="off"></ol>
+  </section>
+</main>
+
+<footer class="foot">
+  <div>
+    <h2>How this works</h2>
+    <p>The trap is a small Cloudflare Worker that answers every request with a static fake page: a WordPress login, a phpMyAdmin screen, a <code>.env</code> file full of fake values, or a 404. It never runs anything a bot sends. Each request is classified with open rules and counted.</p>
+  </div>
+  <div>
+    <h2>Privacy</h2>
+    <p>No IP address is stored. Bots are counted with a salted hash that changes every month, plus country and network. Passwords are reduced to their length. Emails, phone numbers, card numbers, keys and addresses are removed before anything is saved. Old raw events are deleted, only the totals stay.</p>
+  </div>
+  <div>
+    <h2>Make your own</h2>
+    <p>The code is open source under the MIT license. Deploy it to your own Cloudflare account in one command, or run the Docker version.</p>
+    <p><a href="https://github.com/Claniel/web-honeypot">github.com/Claniel/web-honeypot</a></p>
+    <p class="updated" id="updated"></p>
+  </div>
+</footer>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

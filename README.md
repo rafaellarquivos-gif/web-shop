@@ -3,7 +3,8 @@
 Honeypot web para Cloudflare Workers + D1, no plano gratuito. Baseado em
 [Claniel/web-honeypot](https://github.com/Claniel/web-honeypot) (MIT, commit `a4b5d64`).
 
-Imita um WordPress, um phpMyAdmin e arquivos `.env` e `.git` com valores falsos.
+Imita uma loja WordPress/WooCommerce com arquivos vazados, painéis de login, APIs e
+erros falsos. As iscas ficam em `src/lures.js`; nenhuma credencial é real.
 Regista e classifica cada visita e mostra tudo num painel.
 
 ## Publicar

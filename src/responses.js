@@ -1,7 +1,7 @@
-// Static fake responses. Nothing here is ever built from request data:
+// Páginas da loja falsa (as iscas ficam em lures.js). Nothing here is ever built from request data:
 // the trap never reflects input and never executes anything.
 
-const FAKE = "FAKE_TRAP_VALUE";
+import { lure } from "./lures.js";
 
 const BASE_HEADERS = {
   "x-robots-tag": "noindex, nofollow, noarchive",
@@ -15,12 +15,13 @@ const BASE_HEADERS = {
 
 function page(title, body, siteName) {
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="generator" content="WordPress 6.4.2">
+<meta name="generator" content="WooCommerce 8.2.1">
 <title>${title} | ${siteName}</title>
 <style>
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;margin:0;background:#f6f7f9;color:#1d2327}
@@ -38,16 +39,33 @@ button{margin-top:16px;background:#2271b1;color:#fff;border:0;border-radius:4px;
 </style>
 </head>
 <body>
-<header><strong>${siteName}</strong> <nav style="display:inline;margin-left:24px"><a href="/">Home</a><a href="/blog/hello-world/">Blog</a><a href="/contact/">Contact</a></nav></header>
+<header><strong>${siteName}</strong> <nav style="display:inline;margin-left:24px"><a href="/">Início</a><a href="/loja/">Loja</a><a href="/carrinho/">Carrinho</a><a href="/minha-conta/">Minha conta</a><a href="/blog/hello-world/">Blog</a><a href="/contact/">Contato</a></nav></header>
 <main>${body}</main>
 <footer>&copy; ${siteName}. Proudly powered by WordPress. <a href="/wp-login.php">Log in</a></footer>
 </body>
 </html>`;
 }
 
-const HOME = `<div class="card"><h1>Something new is coming</h1>
-<p>We are a small studio working on our new website. It will be ready soon.</p>
-<p>Read our first post: <a href="/blog/hello-world/">Hello world!</a> or <a href="/contact/">get in touch</a>.</p></div>`;
+const ITEMS = [["Camiseta básica algodão", "59,90"], ["Tênis casual branco", "199,90"], ["Mochila impermeável 20L", "149,90"], ["Caneca de cerâmica 300ml", "34,90"], ["Fone de ouvido sem fio", "129,90"], ["Garrafa térmica 500ml", "79,90"]];
+const GRID = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px">${ITEMS.map(([name, price], i) => `<div class="card"><div style="height:110px;border-radius:4px;background:hsl(${i * 55} 45% 82%)"></div><h3>${name}</h3><p>R$ ${price}</p><a href="/produto.php?id=${i + 1}">Ver produto</a></div>`).join("")}</div>`;
+
+const HOME = `<div class="card"><h1>Novidades da semana</h1><p>Frete grátis em compras acima de R$ 199.</p>
+<form method="get" action="/busca"><label for="q">Buscar</label><input id="q" name="q"><button type="submit">Buscar</button></form></div><br>${GRID}`;
+
+const PRODUCT = `<div class="card"><h1>Camiseta básica algodão</h1><p>R$ 59,90</p><p>Produto temporariamente sem estoque.</p><a href="/loja/">Voltar à loja</a></div>`;
+
+// A loja falsa nunca pede pagamento: assim nenhum visitante real deixa dados de cartão.
+const CART = `<div class="card"><h1>Carrinho</h1><p>Seu carrinho está vazio.</p><p class="notice">Finalização de compras indisponível: sistema em manutenção.</p></div>`;
+
+const SHOP = {
+  "/loja": ["Loja", GRID], "/shop": ["Loja", GRID],
+  "/busca": ["Busca", `<div class="card"><h1>Resultado da busca</h1><p>Nenhum produto encontrado.</p></div>`],
+  "/carrinho": ["Carrinho", CART], "/cart": ["Carrinho", CART], "/checkout": ["Carrinho", CART],
+};
+
+const account = (failed) => `<div class="card"><h1>Minha conta</h1>${failed ? '<div class="notice"><strong>Erro:</strong> usuário ou senha incorretos.</div>' : ""}
+<form method="post" action="/minha-conta/"><label for="username">Usuário</label><input id="username" name="username" autocomplete="off">
+<label for="password">Senha</label><input id="password" name="password" type="password" autocomplete="off"><button type="submit">Entrar</button></form></div>`;
 
 const POST = `<article class="card"><h1>Hello world!</h1>
 <p>Welcome to our new site. This is our first post. Edit or delete it, then start writing!</p></article>
@@ -115,49 +133,13 @@ ${error ? '<div class="error">mysqli::real_connect(): (HY000/1045): Access denie
 <p style="margin-top:40px;text-align:center">phpMyAdmin 5.2.1</p></div></body></html>`;
 }
 
-const ENV_FILE = `# Honeypot file. Every value below is fake.
-APP_NAME=Northwind
-APP_ENV=production
-APP_KEY=${FAKE}
-APP_DEBUG=false
-APP_URL=https://example.invalid
-
-DB_CONNECTION=mysql
-DB_HOST=db.example.invalid
-DB_PORT=3306
-DB_DATABASE=northwind
-DB_USERNAME=${FAKE}
-DB_PASSWORD=${FAKE}
-
-MAIL_MAILER=smtp
-MAIL_HOST=smtp.example.invalid
-MAIL_USERNAME=${FAKE}
-MAIL_PASSWORD=${FAKE}
-
-AWS_ACCESS_KEY_ID=${FAKE}
-AWS_SECRET_ACCESS_KEY=${FAKE}
-AWS_DEFAULT_REGION=us-east-1
-STRIPE_SECRET=${FAKE}
-`;
-
-const GIT_CONFIG = `[core]
-	repositoryformatversion = 0
-	filemode = true
-	bare = false
-	logallrefupdates = true
-[remote "origin"]
-	url = https://git.example.invalid/${FAKE}/website.git
-	fetch = +refs/heads/*:refs/remotes/origin/*
-[branch "main"]
-	remote = origin
-	merge = refs/heads/main
-`;
-
 const ROBOTS = `User-agent: *
 Disallow: /wp-admin/
 Allow: /wp-admin/admin-ajax.php
 Disallow: /private/
 Disallow: /backup/
+Disallow: /painel/
+Disallow: /api/v1/admin/
 
 Sitemap: /sitemap.xml
 `;
@@ -189,8 +171,6 @@ function respond(status, body, type, extra = {}, method = "GET") {
 const HTML = "text/html; charset=utf-8";
 const TEXT = "text/plain; charset=utf-8";
 
-const ENV_PATHS = /^\/(?:[a-z0-9_-]+\/){0,3}\.env(?:\.(?:local|production|prod|dev|development|backup|bak|old|save|example|staging|live))?$/i;
-
 /**
  * Picks the fake response for a trap request. Only the method and the path are used.
  * @param {string} method
@@ -203,8 +183,15 @@ export function fakeResponse(method, path, search, siteName) {
   const isPost = method === "POST" || method === "PUT" || method === "PATCH";
   const m = method === "HEAD" ? "HEAD" : "GET";
 
+  const bait = lure(method, path, search || "");
+  if (bait) return respond(bait.status, bait.body, bait.type, bait.headers, m);
+
   if (p === "/" || p === "/index.html" || p === "/index.php") return isPost ? respond(405, page("Not allowed", NOT_FOUND, siteName), HTML) : respond(200, page("Home", HOME, siteName), HTML, {}, m);
   if (p === "/blog/hello-world/" || p === "/blog/hello-world" || p === "/?p=1") return respond(200, page("Hello world!", POST, siteName), HTML, {}, m);
+  const shopPage = SHOP[p.replace(/(.)\/+$/, "$1")];
+  if (shopPage) return respond(200, page(shopPage[0], shopPage[1], siteName), HTML, {}, m);
+  if (p === "/produto.php" || p.startsWith("/produto/")) return respond(200, page("Produto", PRODUCT, siteName), HTML, {}, m);
+  if (p === "/minha-conta/" || p === "/minha-conta") return respond(200, page("Minha conta", account(isPost), siteName), HTML, {}, m);
   if (p === "/contact/" || p === "/contact") return respond(200, page(isPost ? "Thank you" : "Contact", isPost ? THANKS : CONTACT, siteName), HTML, {}, m);
   if (p === "/wp-comments-post.php") return isPost ? respond(200, page("Comment submitted", COMMENT_HELD, siteName), HTML) : respond(405, "", TEXT, { allow: "POST" }, m);
   if (p === "/wp-login.php") return respond(200, wpLogin(isPost, siteName), HTML, {}, m);
@@ -212,14 +199,9 @@ export function fakeResponse(method, path, search, siteName) {
   if (p === "/xmlrpc.php") return isPost ? respond(200, XMLRPC_FAULT, "text/xml; charset=UTF-8") : respond(405, "XML-RPC server accepts POST requests only.", TEXT, { allow: "POST" }, m);
   if (p === "/wp-json/wp/v2/users" || p === "/wp-json/wp/v2/users/") return respond(200, WP_USERS, "application/json; charset=UTF-8", {}, m);
   if (/^\/(phpmyadmin|pma|myadmin|phpmyadmin2|mysqladmin|dbadmin)(\/|\/index\.php)?$/i.test(path)) return respond(200, pmaLogin(isPost), HTML, {}, m);
-  if (ENV_PATHS.test(path)) return respond(200, ENV_FILE, TEXT, {}, m);
-  if (p === "/.git/config") return respond(200, GIT_CONFIG, TEXT, {}, m);
-  if (p === "/.git/head") return respond(200, "ref: refs/heads/main\n", TEXT, {}, m);
   if (p === "/robots.txt") return respond(200, ROBOTS, TEXT, {}, m);
   if (p === "/sitemap.xml" || p === "/wp-sitemap.xml") return respond(200, SITEMAP, "application/xml; charset=utf-8", {}, m);
   if (p === "/favicon.ico") return respond(204, null, "image/x-icon");
   if (p === "/login" || p === "/login/" || p === "/admin" || p === "/admin/" || p === "/user/login") return respond(302, "", TEXT, { location: "/wp-login.php" });
   return respond(404, page("Page not found", NOT_FOUND, siteName), HTML, {}, m);
 }
-
-export const FAKE_VALUE = FAKE;

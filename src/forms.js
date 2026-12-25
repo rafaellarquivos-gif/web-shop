@@ -83,7 +83,7 @@ export function makeFormMatchers(rules) {
 
 // Last line of defence for bodies we could not parse: hide anything that looks like a password value.
 export function scrubRawSecrets(s) {
-  return s.replace(/((?:pass(?:word|wd)?|pwd|pw|secret|passphrase|cvv2?|cvc2?|csc|security[_-]?code|exp(?:iry|iration)?(?:[_-]?(?:date|month|year))?|validade|(?:first|last|full|your)?[_-]?name|nome|cpf|nif|phone|telefone|address)["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s&,;}]+)/gi, "$1[hidden]");
+  return s.replace(/((?:pass(?:word|wd)?|pwd|pw|secret|passphrase|senha|cvv2?|cvc2?|csc|security[_-]?code|exp(?:iry|iration)?(?:[_-]?(?:date|month|year))?|validade|(?:first|last|full|your)?[_-]?name|nome|cpf|nif|phone|telefone|address)["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s&,;}]+)/gi, "$1[hidden]");
 }
 
 export function maskUsername(u, m) {

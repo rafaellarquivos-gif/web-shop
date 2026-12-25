@@ -38,6 +38,7 @@ try {
   assert.equal(events.length, 3, "os 3 ataques deviam aparecer no painel");
   assert.ok(!JSON.stringify(events).includes("Segredo-Ficticio"), "a senha não pode ser guardada");
   for (const p of ["/", "/app.js", "/style.css", "/api/stats"]) assert.equal((await send(`/_dashboard${p}`, { headers: auth })).status, 200, p);
+  for (const [p, st] of [["/", 200], ["/backup/", 200], ["/wp-config.php.bak", 200], ["/manager/html", 401], ["/produto.php?id=1%27", 500], ["/nao-existe-xyz", 404]]) assert.equal((await send(p)).status, st, p);
   console.log("OK:", events.map((e) => `${e.method} ${e.path} -> ${e.category}`).join(" | "));
 } catch (err) {
   console.error(err, "\n--- log do wrangler ---\n" + log.slice(-3000));

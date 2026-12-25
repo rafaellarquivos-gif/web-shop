@@ -31,6 +31,8 @@
     // With no dashboard host, the dashboard lives at /_dashboard/ on the trap host.
     "DASHBOARD_HOSTS": "",
     "DASHBOARD_PATH": "/_dashboard",
+    // Nome mostrado na loja falsa.
+    "SITE_NAME": "Brazil Shop",
     // Leave empty to use the time of the first request as the launch time.
     "LAUNCH_TIME": "",
     "RAW_RETENTION_DAYS": "30",

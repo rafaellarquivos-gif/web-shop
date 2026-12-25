@@ -146,10 +146,10 @@
     { "tag": "phpmyadmin", "label": "phpMyAdmin probe", "pattern": "phpmyadmin|/pma(/|$)|/myadmin|/mysqladmin|/dbadmin|/sqladmin|/adminer" },
     { "tag": "cloud_credentials", "label": "Cloud credentials", "pattern": "\\.aws/credentials|\\.aws/config|\\.s3cfg|\\.boto|gcloud|\\.azure|credentials\\.json|service-account.*\\.json|\\.npmrc|\\.pypirc|\\.netrc|\\.docker/config\\.json" },
     { "tag": "ssh_keys", "label": "SSH keys", "pattern": "\\.ssh/|id_rsa|id_ed25519|id_dsa|authorized_keys" },
-    { "tag": "config_leak", "label": "Config or backup leak", "pattern": "config\\.(json|ya?ml|xml|php|php\\.bak|inc|old|bak)$|terraform\\.tfstate|(^|/)secrets?\\.(json|ya?ml|txt|env)$|\\.(pem|key|p12|pfx|jks|keystore)$|settings\\.py|web\\.config|appsettings\\.json|application\\.(properties|ya?ml)|docker-compose\\.ya?ml|dockerfile$|\\.vscode/|sftp-config\\.json|\\.idea/|\\.DS_Store|composer\\.(json|lock)|package\\.json$|\\.(sql|bak|old|swp|zip|tar|tar\\.gz|tgz|rar|7z)$|/backup|/dump" },
+    { "tag": "config_leak", "label": "Config or backup leak", "pattern": "\\.ht(access|passwd)$|(debug|error)[._]log$|(^|/)env\\.json$|config\\.(json|ya?ml|xml|php|php\\.bak|inc|old|bak)$|terraform\\.tfstate|(^|/)secrets?\\.(json|ya?ml|txt|env)$|\\.(pem|key|p12|pfx|jks|keystore)$|settings\\.py|web\\.config|appsettings\\.json|application\\.(properties|ya?ml)|docker-compose\\.ya?ml|dockerfile$|\\.vscode/|sftp-config\\.json|\\.idea/|\\.DS_Store|composer\\.(json|lock)|package\\.json$|\\.(sql|bak|old|swp|zip|tar|tar\\.gz|tgz|rar|7z)$|/backup|/dump" },
     { "tag": "php_info", "label": "phpinfo page", "pattern": "phpinfo|/info\\.php|/test\\.php|/i\\.php$" },
     { "tag": "webshell", "label": "Web shell lookup", "pattern": "(shell|wso|alfa|c99|r57|cmd|up|upload|bypass|marijuana|mini|xleet|leaf|tiny|gel4y|fox|about|wp-fclass|chosen|ioxi|class-t\\.api)\\.php$|/cgi-bin/.*\\.(sh|pl)$" },
-    { "tag": "admin_panel", "label": "Admin panel", "pattern": "^/(admin|administrator|login|user/login|panel|cpanel|manager|backend|dashboard|admin\\.php|login\\.php|signin|auth/login)(/|$)" },
+    { "tag": "admin_panel", "label": "Admin panel", "pattern": "^/(painel|webmail|private|host-manager|admin|administrator|login|user/login|panel|cpanel|manager|backend|dashboard|admin\\.php|login\\.php|signin|auth/login)(/|$)" },
     { "tag": "laravel", "label": "Laravel debug", "pattern": "_ignition|telescope|/storage/logs|laravel\\.log|/horizon" },
     { "tag": "phpunit_rce", "label": "PHPUnit eval-stdin", "pattern": "phpunit.*eval-stdin\\.php" },
     { "tag": "spring_actuator", "label": "Spring Boot actuator", "pattern": "/actuator(/|$)|/jolokia|/heapdump|/env$|/trace$" },
@@ -191,7 +191,7 @@
     { "tag": "scanner_header", "label": "Scanner header", "header": "x-scanner", "pattern": "." }
   ],
   "forms": {
-    "login": { "paths": "wp-login\\.php|/login|/signin|/admin|/user|/auth|/account|phpmyadmin|/pma|xmlrpc\\.php|/wp-admin", "userFields": "^(log|user|username|login|email|user_login|pma_username|uname|usr|name|account|userid|user_id)$", "passFields": "^(pwd|pass|password|passwd|pw|user_pass|pma_password|passwort|secret|pass1|pass2)$" },
+    "login": { "paths": "wp-login\\.php|/login|/signin|/admin|/user|/auth|/account|phpmyadmin|/pma|xmlrpc\\.php|/wp-admin|/minha-conta|/painel|/webmail", "userFields": "^(log|user|usuario|_user|j_username|username|login|email|user_login|pma_username|uname|usr|name|account|userid|user_id)$", "passFields": "^(pwd|pass|senha|_pass|j_password|password|passwd|pw|user_pass|pma_password|passwort|secret|pass1|pass2)$" },
     "contact": { "paths": "/contact|/feedback|/support|/message|/send" },
     "comment": { "paths": "/comment|wp-comments-post\\.php|/blog/|/guestbook|/reply" }
   },

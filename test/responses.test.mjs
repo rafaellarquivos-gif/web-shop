@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fakeResponse, FAKE_VALUE } from "../src/responses.js";
+import { fakeResponse } from "../src/responses.js";
+import { AWS_ID } from "../src/lures.js";
 
 test("trap pages are marked noindex and never cached", async () => {
   for (const path of ["/", "/wp-login.php", "/.env", "/nope", "/phpmyadmin/"]) {
@@ -10,14 +11,14 @@ test("trap pages are marked noindex and never cached", async () => {
   }
 });
 
-test("the fake .env only contains obviously fake values", async () => {
+test("the fake .env looks real but cannot work anywhere", async () => {
   const r = fakeResponse("GET", "/.env", "", "Site");
   assert.equal(r.status, 200);
   const body = await r.text();
-  assert.ok(body.includes(FAKE_VALUE));
-  assert.ok(body.includes("example.invalid"));
-  // Nothing that looks like a real provider key.
-  assert.doesNotMatch(body, /AKIA[A-Z0-9]{16}|sk_live_|ghp_|xox[bp]-|AIza/);
+  assert.doesNotMatch(body, /honeypot|fake|trap/i);
+  // AWS key ids are base32: 0, 1, 8 and 9 never appear in a real one.
+  assert.match(AWS_ID, /^AKIA[A-Z]{15}9$/);
+  for (const [, h] of body.matchAll(/_HOST=(.+)/g)) assert.match(h, /\.internal$/);
   for (const p of ["/.env.production", "/api/.env", "/backend/.env.local"]) assert.equal(fakeResponse("GET", p, "", "Site").status, 200, p);
 });
 

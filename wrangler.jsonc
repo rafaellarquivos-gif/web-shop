@@ -33,6 +33,8 @@
     "DASHBOARD_PATH": "/_dashboard",
     // Nome mostrado na loja falsa.
     "SITE_NAME": "Brazil Shop",
+    // Guarda e mostra o IP completo no painel. "false" volta ao modo anónimo.
+    "STORE_IPS": "true",
     // Leave empty to use the time of the first request as the launch time.
     "LAUNCH_TIME": "",
     "RAW_RETENTION_DAYS": "30",

@@ -1,5 +1,5 @@
 // Database schema (SQLite, used by Cloudflare D1 and by the self-hosted server).
-// Applied lazily with CREATE IF NOT EXISTS, so no migration step is needed.
+// Applied lazily with CREATE IF NOT EXISTS. The later column events.ip is added by ensureSchema in store.js.
 
 export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
@@ -25,7 +25,8 @@ export const SCHEMA = [
     verification TEXT,
     status INTEGER,
     form_kind TEXT,
-    form TEXT
+    form TEXT,
+    ip TEXT
   )`,
   `CREATE INDEX IF NOT EXISTS events_ts ON events(ts)`,
   `CREATE INDEX IF NOT EXISTS events_form ON events(form_kind) WHERE form_kind IS NOT NULL`,

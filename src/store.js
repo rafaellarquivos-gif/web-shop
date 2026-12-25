@@ -10,6 +10,15 @@ let launchCache = null;
 export async function ensureSchema(db) {
   if (schemaReady.get(db)) return;
   await db.batch(SCHEMA.map((sql) => db.prepare(sql)));
+  // Bancos criados antes da coluna "ip": acrescenta-a sem mexer nos dados.
+  if (!(await db.prepare("SELECT 1 AS found FROM pragma_table_info('events') WHERE name = 'ip'").first())) {
+    try {
+      await db.prepare("ALTER TABLE events ADD COLUMN ip TEXT").run();
+    } catch (err) {
+      // Outra instância pode ter acrescentado a coluna ao mesmo tempo.
+      if (!/duplicate column/i.test(String(err && err.message))) throw err;
+    }
+  }
   schemaReady.set(db, true);
 }
 
@@ -142,10 +151,10 @@ export async function recordEvent(db, cfg, ev, launch) {
   }
 
   const stmts = [
-    db.prepare(`INSERT INTO events (ts, method, path, query, ua, headers, bot, prefix, country, asn, as_org, proto, tls, category, tags, bot_name, verification, status, form_kind, form)
-      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20)`).bind(
+    db.prepare(`INSERT INTO events (ts, method, path, query, ua, headers, bot, prefix, country, asn, as_org, proto, tls, category, tags, bot_name, verification, status, form_kind, form, ip)
+      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21)`).bind(
       ev.ts, ev.method, ev.path, ev.query, ev.ua, JSON.stringify(ev.headers), ev.bot, ev.prefix, ev.country, ev.asn, ev.asOrg,
-      ev.proto, ev.tls, ev.category, ev.tags.join(","), ev.botName, ev.verification, ev.status, ev.form ? ev.form.kind : null, ev.form ? JSON.stringify(ev.form) : null,
+      ev.proto, ev.tls, ev.category, ev.tags.join(","), ev.botName, ev.verification, ev.status, ev.form ? ev.form.kind : null, ev.form ? JSON.stringify(ev.form) : null, ev.ip || null,
     ),
     hourStmt,
     db.prepare("INSERT INTO agg_path (path, n, tag, first_ts) VALUES (?1, 1, ?2, ?3) ON CONFLICT(path) DO UPDATE SET n = n + 1").bind(ev.path.slice(0, 200), ev.tags[0] || null, ev.ts),

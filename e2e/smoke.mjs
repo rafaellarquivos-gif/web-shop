@@ -1,9 +1,16 @@
 // Sobe o Worker localmente, envia ataques simulados e confere o painel.
 // Uso: npm run smoke   (termina em menos de 1 minuto)
 import { spawn, execFileSync } from "node:child_process";
+import { createServer } from "node:net";
 import assert from "node:assert/strict";
 
-const port = 8799;
+// Uma porta livre escolhida pelo sistema.
+const port = await new Promise((resolve, reject) => {
+  const srv = createServer().once("error", reject).listen(0, "127.0.0.1", () => {
+    const { port: free } = srv.address();
+    srv.close(() => resolve(free));
+  });
+});
 const base = `http://127.0.0.1:${port}`;
 const password = "senha-local-ficticia";
 const auth = { authorization: "Basic " + Buffer.from(`admin:${password}`).toString("base64") };
@@ -36,6 +43,7 @@ try {
     events = JSON.parse((await send(`/_dashboard/api/live?after=${before}`, { headers: auth })).text).events;
   }
   assert.equal(events.length, 3, "os 3 ataques deviam aparecer no painel");
+  assert.ok(events.every((e) => e.ip), "o painel deve mostrar o IP");
   assert.ok(!JSON.stringify(events).includes("Segredo-Ficticio"), "a senha não pode ser guardada");
   for (const p of ["/", "/app.js", "/style.css", "/api/stats"]) assert.equal((await send(`/_dashboard${p}`, { headers: auth })).status, 200, p);
   for (const [p, st] of [["/", 200], ["/backup/", 200], ["/wp-config.php.bak", 200], ["/manager/html", 401], ["/produto.php?id=1%27", 500], ["/default.aspx", 200], ["/sistemas/", 200], ["/nao-existe-xyz", 404]]) assert.equal((await send(p)).status, st, p);

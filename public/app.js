@@ -425,6 +425,18 @@ function renderBars() {
     empty: "No form submissions yet.",
   });
 
+  // IPs mais ativos (só existe quando STORE_IPS está ligado).
+  $("p-ips").hidden = !stats.topIps;
+  if (stats.topIps) {
+    barList($("ips"), stats.topIps, {
+      label: (r) => h("span", {}, h("b", {}, r.ip), " ",
+        h("small", {}, [`${flag(r.country)} ${r.asOrg || countryName(r.country)}`.trim(), r.exploits ? `${fmt(r.exploits)} exploits` : "", r.logins ? `${fmt(r.logins)} logins` : "", `último: ${clockUTC(r.lastTs)} UTC`].filter(Boolean).join(" · "))),
+      value: (r) => r.n,
+      title: (r) => r.ip,
+      empty: "Ainda sem IPs. Aparecem a partir das próximas visitas.",
+    });
+  }
+
   // Good bots: verified and claimed, as two segments on one track.
   const good = $("good");
   if (!stats.goodBots.length) good.replaceChildren(h("p", { class: "empty" }, "No known bots yet."));
@@ -461,7 +473,7 @@ function renderBars() {
       ? stats.exploits.map((e) =>
           h("li", {},
             h("div", {}, `${e.method} ${e.path}${e.query ? "?" + e.query : ""}`),
-            h("div", { class: "meta" }, h("span", {}, `${clockUTC(e.ts)} UTC`), h("span", {}, e.tags.map((t) => stats.attacks.find((a) => a.tag === t)?.label || stats.probes.find((p) => p.tag === t)?.label || t).join(", ")), e.country ? h("span", {}, countryName(e.country)) : null, e.asOrg ? h("span", {}, e.asOrg) : null)))
+            h("div", { class: "meta" }, h("span", {}, `${clockUTC(e.ts)} UTC`), e.ip ? h("b", {}, e.ip) : null, h("span", {}, e.tags.map((t) => stats.attacks.find((a) => a.tag === t)?.label || stats.probes.find((p) => p.tag === t)?.label || t).join(", ")), e.country ? h("span", {}, countryName(e.country)) : null, e.asOrg ? h("span", {}, e.asOrg) : null)))
       : [h("li", { class: "empty", style: "border:0" }, "No exploit payloads yet.")]),
   );
 
@@ -471,7 +483,7 @@ function renderBars() {
     ...(stats.forms.recent.length
       ? stats.forms.recent.slice(0, 8).map((f) =>
           h("li", {},
-            h("div", { class: "meta" }, h("span", {}, `${clockUTC(f.ts)} UTC`), h("span", {}, f.path), f.user ? h("span", {}, `user: ${f.user}`) : null, f.passwordLength !== null ? h("span", {}, `password: ${f.passwordLength} chars${f.commonPassword ? ", a common default" : ""}`) : null, f.links ? h("span", {}, `${f.links} links`) : null),
+            h("div", { class: "meta" }, h("span", {}, `${clockUTC(f.ts)} UTC`), f.ip ? h("b", {}, f.ip) : null, h("span", {}, f.path), f.user ? h("span", {}, `user: ${f.user}`) : null, f.passwordLength !== null ? h("span", {}, `password: ${f.passwordLength} chars${f.commonPassword ? ", a common default" : ""}`) : null, f.links ? h("span", {}, `${f.links} links`) : null),
             f.preview ? h("div", { class: "preview" }, f.preview) : null))
       : [h("li", { class: "empty", style: "border:0" }, "No form submissions yet.")]),
   );
@@ -486,7 +498,7 @@ function feedRow(e, animate) {
     h("span", { class: "m" }, e.method),
     h("span", { class: "p", title: `${e.path}${e.query ? "?" + e.query : ""}` }, `${e.path}${e.query ? "?" + e.query : ""}`, h("small", {}, e.ua || "(no user agent)")),
     h("span", { class: "c" }, h("i", { class: "sw", style: `background:${famColor(fam)}` }), e.botName ? `${e.botName}` : catLabel(e.category), e.verification === "verified" ? h("span", { class: "badge ok" }, "verified") : e.verification === "claims" ? h("span", { class: "badge" }, "claims") : null),
-    h("span", { class: "w", title: `Bot id ${e.bot}` }, `${flag(e.country)} ${e.asOrg || countryName(e.country)}`.trim()),
+    h("span", { class: "w", title: `${e.ip ? e.ip + " | " : ""}Bot id ${e.bot}` }, e.ip ? h("b", { class: "ip" }, e.ip) : null, `${flag(e.country)} ${e.asOrg || countryName(e.country)}`.trim()),
   );
 }
 

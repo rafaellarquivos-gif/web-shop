@@ -1,5 +1,5 @@
-// Public, aggregated statistics for the dashboard. Nothing here exposes an IP,
-// a hash, a password or an unmasked username.
+// Statistics for the dashboard: never a password or an unmasked username.
+// IP addresses are included only when STORE_IPS is "true".
 
 import { ensureSchema, getLaunch } from "./store.js";
 
@@ -48,8 +48,14 @@ export async function computeStats(db, cfg, compiled, now) {
     }
   }
 
-  const recentForms = await all(db, "SELECT id, ts, path, form_kind, form, category, country FROM events WHERE form_kind IS NOT NULL ORDER BY id DESC LIMIT 15");
-  const recentExploits = await all(db, "SELECT id, ts, method, path, query, tags, country, asn, as_org FROM events WHERE category = 'exploit_attempt' ORDER BY id DESC LIMIT 12");
+  const recentForms = await all(db, "SELECT id, ts, path, form_kind, form, category, country, ip, prefix FROM events WHERE form_kind IS NOT NULL ORDER BY id DESC LIMIT 15");
+  const recentExploits = await all(db, "SELECT id, ts, method, path, query, tags, country, asn, as_org, ip, prefix FROM events WHERE category = 'exploit_attempt' ORDER BY id DESC LIMIT 12");
+
+  // Só as visitas guardadas mais recentes, para caber no plano gratuito do D1.
+  const topIps = cfg.storeIps
+    ? await all(db, `SELECT ip, COUNT(*) AS n, MAX(ts) AS last_ts, MAX(country) AS country, MAX(as_org) AS as_org, SUM(category = 'exploit_attempt') AS exploits, SUM(category = 'credential_stuffer') AS logins
+        FROM (SELECT ip, ts, country, as_org, category FROM events ORDER BY id DESC LIMIT 2000) WHERE ip IS NOT NULL GROUP BY ip ORDER BY n DESC, last_ts DESC LIMIT 20`)
+    : null;
 
   const categories = {};
   const byHour = new Map();
@@ -92,15 +98,16 @@ export async function computeStats(db, cfg, compiled, now) {
     topUserAgents: uas.map((u) => ({ ua: u.ua, n: u.n, category: u.category })),
     countries: countries.map((c) => ({ country: c.country, n: c.n })),
     asns: asns.map((a) => ({ asn: a.asn, org: a.as_org, n: a.n })),
+    topIps: topIps ? topIps.map((r) => ({ ip: r.ip, n: r.n, lastTs: r.last_ts, country: r.country, asOrg: r.as_org, exploits: r.exploits, logins: r.logins })) : null,
     attacks: tags.filter((t) => compiled.payloads.some((p) => p.tag === t.tag)).map((t) => ({ tag: t.tag, label: labels[t.tag] || t.tag, n: t.n, firstDelayMs: t.first_ts - launch })),
     probes: tags.filter((t) => compiled.probes.some((p) => p.tag === t.tag)).map((t) => ({ tag: t.tag, label: labels[t.tag] || t.tag, good: !!compiled.probes.find((p) => p.tag === t.tag)?.good, n: t.n, firstDelayMs: t.first_ts - launch })),
     goodBots: summarizeBotNames(botnames),
     forms: {
       byKind: forms.map((f) => ({ kind: f.kind, n: f.n, commonPasswords: f.pw_common })),
       usernames: users.map((u) => ({ user: u.user, n: u.n })),
-      recent: recentForms.map((r) => publicForm(r)),
+      recent: recentForms.map((r) => ({ ...publicForm(r), ip: shownIp(r, cfg) })),
     },
-    exploits: recentExploits.map((e) => ({ id: e.id, ts: e.ts, method: e.method, path: e.path, query: e.query ? e.query.slice(0, 240) : "", tags: e.tags ? e.tags.split(",") : [], country: e.country, asOrg: e.as_org })),
+    exploits: recentExploits.map((e) => ({ id: e.id, ts: e.ts, method: e.method, path: e.path, query: e.query ? e.query.slice(0, 240) : "", tags: e.tags ? e.tags.split(",") : [], country: e.country, asOrg: e.as_org, ip: shownIp(e, cfg) })),
     categoryLabels: Object.fromEntries(Object.entries(compiled.categories).map(([k, v]) => [k, { label: v.label, good: !!v.good }])),
   };
 }
@@ -112,6 +119,11 @@ function summarizeBotNames(rows) {
     map.get(r.name)[r.verification === "verified" ? "verified" : "claims"] += r.n;
   }
   return [...map.values()].sort((a, b) => b.verified + b.claims - (a.verified + a.claims)).slice(0, 20);
+}
+
+// Visitas antigas, de antes de STORE_IPS, só têm a rede (/24 ou /48).
+function shownIp(r, cfg) {
+  return cfg.storeIps ? r.ip || r.prefix || undefined : undefined;
 }
 
 function publicForm(r) {
@@ -139,8 +151,8 @@ function publicForm(r) {
 export async function liveEvents(db, cfg, afterId, limit = 40) {
   await ensureSchema(db);
   const rows = afterId
-    ? await all(db, "SELECT id, ts, method, path, query, ua, bot, prefix, country, asn, as_org, category, tags, bot_name, verification, status, form_kind FROM events WHERE id > ?1 ORDER BY id DESC LIMIT ?2", afterId, limit)
-    : await all(db, "SELECT id, ts, method, path, query, ua, bot, prefix, country, asn, as_org, category, tags, bot_name, verification, status, form_kind FROM events ORDER BY id DESC LIMIT ?1", limit);
+    ? await all(db, "SELECT id, ts, method, path, query, ua, bot, prefix, country, asn, as_org, category, tags, bot_name, verification, status, form_kind, ip FROM events WHERE id > ?1 ORDER BY id DESC LIMIT ?2", afterId, limit)
+    : await all(db, "SELECT id, ts, method, path, query, ua, bot, prefix, country, asn, as_org, category, tags, bot_name, verification, status, form_kind, ip FROM events ORDER BY id DESC LIMIT ?1", limit);
   return rows.map((r) => ({
     id: r.id,
     ts: r.ts,
@@ -150,6 +162,7 @@ export async function liveEvents(db, cfg, afterId, limit = 40) {
     ua: (r.ua || "").slice(0, 160),
     // Short pseudonymous id, derived from the salted hash. Lets you follow one bot in the feed.
     bot: r.bot.slice(0, 6),
+    ip: shownIp(r, cfg),
     prefix: cfg.publicPrefixes ? r.prefix : undefined,
     country: r.country,
     asn: r.asn,

@@ -1,5 +1,5 @@
-// IP handling. Full IP addresses never leave this module: callers get a salted
-// hash (for counting unique bots) and a coarse network prefix.
+// IP handling: a salted hash (for counting unique bots) and a coarse network prefix.
+// The full address is stored only when STORE_IPS is "true" (see app.js).
 
 export function parseIPv4(ip) {
   const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(ip);

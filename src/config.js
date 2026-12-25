@@ -27,6 +27,8 @@ const DEFAULTS = {
   STATS_CACHE_SECONDS: "120",
   // Show the /24 or /48 network prefix on the public dashboard. Off by default.
   PUBLIC_PREFIXES: "false",
+  // Guarda o IP completo de cada visita e mostra-o no painel. Apagado junto com o evento.
+  STORE_IPS: "false",
   // Title of the dashboard.
   DASHBOARD_TITLE: "Live bot trap",
 };
@@ -51,6 +53,7 @@ export function loadConfig(env = {}) {
     maxBodyBytes: Math.min(int("MAX_BODY_BYTES"), 16384),
     statsCacheSeconds: int("STATS_CACHE_SECONDS"),
     publicPrefixes: v("PUBLIC_PREFIXES") === "true",
+    storeIps: v("STORE_IPS") === "true",
     dashboardTitle: v("DASHBOARD_TITLE"),
   };
 }

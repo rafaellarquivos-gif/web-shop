@@ -80,6 +80,7 @@ async function trap(request, url, env, ctx, client, cfg, now) {
       headers: sanitizeHeaders(headers),
       bot,
       prefix: ipPrefix(client.ip || ""),
+      ip: cfg.storeIps ? truncate(client.ip || "", 45) : null,
       country: client.country || null,
       asn: client.asn ? Number(client.asn) : null,
       asOrg: client.asOrg ? truncate(client.asOrg, 120) : null,

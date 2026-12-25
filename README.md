@@ -34,8 +34,9 @@ Sem o secret, o painel fica fechado (erro 503), mas a armadilha já funciona.
 
 ## Privacidade
 
-Não guarda IP completo (só um hash e a rede /24 ou /48), nem senhas (só o tamanho).
-Eventos são apagados após 30 dias. Texto livre em mensagens ainda pode conter
+Guarda o IP completo (`STORE_IPS` em `wrangler.jsonc`), visível só no painel com senha.
+IP é dado pessoal (RGPD/LGPD): use só para segurança e não publique a lista.
+Não guarda senhas, só o tamanho. Eventos e IPs são apagados após 30 dias. Texto livre em mensagens ainda pode conter
 dados pessoais: não partilhe o painel nem exporte os dados sem rever.
 
 ## Comandos
